@@ -8,7 +8,7 @@ from typing import Any, Dict, Optional
 
 
 def _parse_toml_minimal(text: str) -> Dict[str, Any]:
-    """极简 TOML 解析：仅支持 [section] 与 key = "value"/value（满足 pythub.toml 需求）。"""
+    """极简 TOML 解析：仅支持 [section] 与 key = "value"/value（满足 pythub.toml 格式）。"""
     result: Dict[str, Any] = {}
     section = result
     for raw in text.splitlines():

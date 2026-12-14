@@ -46,7 +46,7 @@ def cmd_build(args) -> int:
     engine = (args.engine or "pythub").strip().lower()
     platforms = _parse_targets(args.platform, PLATFORM_FORMATS.keys(), "目标平台")
     fmts = args.format or []
-    # 内存模式（需求 23/64）:
+    # 内存模式:
     # - embed: 仅支持本机平台构建，强制收敛为本机平台
     # - mem/static: 支持跨平台（static 经 zig 目标链接平台原生构件，
     #   Windows 经 build/core objs），保留指定平台，格式收敛为单文件
@@ -319,12 +319,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="开启 mem 内存执行模式（仅 exe/pexe）: 源码以字节码内嵌、"
                         "全程内存执行不落盘，产物后缀 .mem.exe / .mem.pexe")
     p.add_argument("--embed", action="store_true",
-                   help="内嵌解释器模式（需求 64，仅 exe/pexe 且本机平台）: 解释器以"
+                   help="内嵌解释器模式（仅 exe/pexe 且本机平台）: 解释器以"
                         "动态库进程内加载（dlopen PBS 运行时的 libpython），落盘仅 "
                         "libpython+stdlib.zip 两文件；构件全部取自 python-build-"
                         "standalone 运行时，产物后缀 .embed.pexe")
     p.add_argument("--static", action="store_true",
-                   help="静态内嵌模式（需求 64 第四档，仅 exe/pexe）: 解释器构建期"
+                   help="静态内嵌模式（仅 exe/pexe）: 解释器构建期"
                         "静态链接进入口二进制（PBS full 变体 libpython.a），stdlib 以 "
                         "frozen 字节码全内存执行——除 GUI 应用 tcl/tk 数据外零落盘；"
                         "需要下载 PBS pgo-full 完整发行变体（tar.zst），产物后缀 "
@@ -343,10 +343,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sign-cert", default=None, help="签名证书 PEM 路径（配合 --sign-key）")
     p.add_argument("--sign-key", default=None, help="签名私钥 PEM 路径（配合 --sign-cert）")
     p.add_argument("--sign-identity", dest="sign_identity", default=None,
-                   help="macOS codesign 签名身份（需求 58，配合 --sign；空则 ad-hoc，"
+                   help="macOS codesign 签名身份（配合 --sign；空则 ad-hoc，"
                         "pkg 不支持 ad-hoc 会跳过签名）")
     p.add_argument("--sign-gpg-key", dest="sign_gpg_key", default=None,
-                   help="deb/rpm GPG 签名密钥 ID（需求 62，配合 --sign；空用 gpg 默认密钥，"
+                   help="deb/rpm GPG 签名密钥 ID（配合 --sign；空用 gpg 默认密钥，"
                         "rpm 必须指定密钥）")
     p.add_argument("--sign-pfx", default=None,
                    help="PKCS#12 单文件证书 .p12/.pfx（配合 --sign；优先于 --sign-cert）")
@@ -357,7 +357,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--entitlements", default=None,
                    help="codesign 权限声明 plist 路径（配合 --sign，macOS）")
     p.add_argument("--notarize", action="store_true",
-                   help="macOS 产物公证并 staple（需求 65: notarytool + stapler，"
+                   help="macOS 产物公证并 staple（notarytool + stapler，"
                         "需 --apple-id/--apple-password）")
     p.add_argument("--apple-id", default=None, help="公证用 Apple ID")
     p.add_argument("--apple-password", default=None,

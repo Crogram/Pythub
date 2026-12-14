@@ -82,7 +82,7 @@ FLAG_MEM = 4  # 内存载荷条目: 引导器解压时不落盘，仅在内存�
 MEM_BOOT_REL = "app.boot"  # Python 引导器源码
 MEM_PAYLOAD_REL = "app.mem"  # 应用字节码（裸 marshal）
 
-# embed 模式（需求 64: 内嵌解释器）TOC 条目（FLAG_MEM，引导器解压时不落盘，
+# embed 模式（内嵌解释器）TOC 条目（FLAG_MEM，引导器解压时不落盘，
 # 由 embed 分支主动写到缓存: libpython 动态库 + stdlib zip，两个文件）
 EMBED_PYLIB_REL = "app.pylib"  # PBS 运行时的 libpython 共享库
 EMBED_STDLZ_REL = "app.stdlz"  # PBS 运行时的 stdlib（zipimport 从 zip 直接导入）
@@ -126,7 +126,7 @@ _ZIG_GNU_TARGETS = {
 
 
 def _default_compiler() -> str:
-    """默认编译器设置（需求 37，工具管理页可改），auto/zig/mingw/cc。"""
+    """默认编译器设置（工具管理页可改），auto/zig/mingw/cc。"""
     from pythub.tools import default_compiler
 
     return default_compiler()
@@ -266,7 +266,7 @@ def ensure_bootloader(arch: str = "x86_64", console: bool = True, logger=None) -
     if out.exists():
         return out
 
-    # 默认编译器设置（需求 37）: 设为 zig 时优先用 zig cc 交叉编译
+    # 默认编译器设置: 设为 zig 时优先用 zig cc 交叉编译
     zig = find_zig()
     prefer_zig = _default_compiler() == "zig"
     cc = find_executable(_CROSS_GCC[arch])
@@ -366,7 +366,7 @@ _EMBED_STDLIB_EXCLUDE = frozenset((
 def embed_pbs_files(runtime: Path, platform: str, pyver: str,
                     logger=None, include_tk: bool = False
                     ) -> Tuple[bytes, str, bytes, str, bytes]:
-    """从 python-build-standalone 运行时取构件，准备 embed 内嵌模式（需求 64）。
+    """从 python-build-standalone 运行时取构件，准备 embed 内嵌模式。
 
     返回 (libpython 字节, 缓存落盘文件名, stdlib.zip 字节, pyver,
     tcltk.zip 字节)。tcltk 仅在 include_tk=True（应用引用 tkinter）且
@@ -618,7 +618,7 @@ def ensure_bootloader_native(console: bool = True, logger=None) -> Path:
     if out.exists():
         return out
 
-    # 默认编译器设置（需求 37）: 设为 zig 时本机编译也用 zig cc
+    # 默认编译器设置: 设为 zig 时本机编译也用 zig cc
     cmd: List[str]
     if _default_compiler() == "zig" and find_zig():
         cmd = [find_zig(), "cc"]  # type: ignore[list-item]
@@ -777,7 +777,7 @@ def static_pbs_files(
     compile_py: Optional[Path] = None,
 ) -> Tuple[List[Path], bytes, bytes, List[str], List[Path]]:
     """从 python-build-standalone **完整发行变体**（pgo-full, tar.zst）取
-    static 内存模式（需求 64 第四档）构件。
+    static 内存模式构件。
 
     返回 (链接输入列表, stdlib frozen 字节码 blob, tcltk.zip 字节,
     扩展模块名列表, 需随归档携带的第三方 DLL 列表)。
@@ -1170,7 +1170,7 @@ def make_static_exe(
     embed_tcltk: bytes = b"",
     embed_wdlls: bytes = b"",
 ) -> Path:
-    """static 内存模式单文件可执行（需求 64 第四档）:
+    """static 内存模式单文件可执行:
 
     解释器静态链接进入口二进制（boot 引导器），stdlib 以 frozen 字节码
     条目（app.stdlzf, FLAG_MEM）随归档携带，运行期全内存执行——除 GUI

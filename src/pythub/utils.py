@@ -21,7 +21,7 @@ PYTHUB_CACHE_DIR = Path(
 
 CHUNK_SIZE = 256 * 1024
 
-# 持久化设置与日志落盘（需求 17/18）
+# 持久化设置与日志落盘
 SETTINGS_FILE = PYTHUB_CACHE_DIR / "settings.json"
 LOG_DIR = PYTHUB_CACHE_DIR / "logs"
 _file_handler: Optional[logging.FileHandler] = None
@@ -86,7 +86,7 @@ def set_file_logging(enabled: bool, name: str = "pythub") -> Optional[Path]:
     return None
 
 
-# ---------------- 本地构建缓存维护（需求 14: 缓存清理） ----------------
+# ---------------- 本地构建缓存维护（缓存清理） ----------------
 # 构建机缓存顶层子目录（运行时用户缓存 exe/、run/ 由引导器自管理，不在此列）
 BUILD_CACHE_SUBDIRS = ("runtimes", "pyzlib", "bootloader")
 
@@ -190,7 +190,7 @@ def get_logger(name: str = "pythub") -> logging.Logger:
     # 无论是否已有 handler（如 GUI 已挂载队列 handler），都确保 INFO 级别生效
     if logger.level == logging.NOTSET or logger.level > logging.INFO:
         logger.setLevel(logging.INFO)
-    # 日志落盘（需求 18）：按持久化设置自动恢复（幂等，已挂载则跳过）
+    # 日志落盘：按持久化设置自动恢复（幂等，已挂载则跳过）
     if _file_handler is None and load_settings().get("log_to_file"):
         set_file_logging(True, name)
     return logger

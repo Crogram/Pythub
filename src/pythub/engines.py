@@ -173,7 +173,7 @@ def _run_setup_script(spec: BuildSpec, work: Path, body: str,
 def _out_root(spec: BuildSpec) -> Path:
     """三方引擎的内部构建目录（隐藏，构建后由 _finalize 平铺到 dist/）。
 
-    需求 36: dist/ 下不再有第一级版本目录，三方引擎先在隐藏目录内产出，
+    dist/ 下不再有第一级版本目录，三方引擎先在隐藏目录内产出，
     最终产物经 _finalize 重命名后平铺到 dist/。
     """
     out = spec.output / (
@@ -184,7 +184,7 @@ def _out_root(spec: BuildSpec) -> Path:
 
 
 def _tag(spec: BuildSpec) -> str:
-    """产物文件名标注: {name}-{version}-{python}-{platform}-{arch}（需求 36）。
+    """产物文件名标注: {name}-{version}-{python}-{platform}-{arch}。
 
     应用版本统一去掉前导 v/V（如 v0.1.1 -> 0.1.1）。
     """
@@ -193,7 +193,7 @@ def _tag(spec: BuildSpec) -> str:
 
 
 def _finalize(spec: BuildSpec, artifact: Optional[Path]) -> Optional[Path]:
-    """把三方引擎产物平铺重命名到 dist/ 下（需求 36）。
+    """把三方引擎产物平铺重命名到 dist/ 下。
 
     命名: 目录产物 -> dist/{name}-{version}-{python}-{platform}-{arch}/，
     文件产物 -> dist/{tag}{原后缀}（如 .exe / .app）。
@@ -332,7 +332,7 @@ def _build_nuitka(spec: BuildSpec, fmt: str, logger: logging.Logger) -> List[Pat
 
 def _build_setuptools(spec: BuildSpec, fmt: str, logger: logging.Logger) -> List[Path]:
     # wheel 文件名本身已含名称/版本/平台标注（dist 规范命名），
-    # 直接平铺到 dist/（需求 36）
+    # 直接平铺到 dist/
     out = spec.output
     out.mkdir(parents=True, exist_ok=True)
     proj = spec.project_dir

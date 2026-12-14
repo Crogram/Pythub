@@ -1,6 +1,6 @@
 """跨平台依赖下载：为目标平台/架构/Python 版本下载对应 wheel。
 
-即需求中"在 Mac 上打包时只打包 Mac 需要的组件，在 Windows 上打包时只打包
+"在 Mac 上打包时只打包 Mac 需要的组件，在 Windows 上打包时只打包
 Windows 需要的组件" —— 通过 pip 的 --platform/--abi/--python-version 实现。
 """
 

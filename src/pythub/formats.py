@@ -148,7 +148,7 @@ def make_pkg(src_dir: Path, out: Path, name: str, version: str,
 
     pkgbuild 默认 --install-location 是 /，应用会被装到文件系统根目录导致"找不到应用"，
     因此显式指定安装到 /Applications。
-    sign_identity: 提供时用 `pkgbuild --sign` 签名（需求 58，需受信任的签名身份，
+    sign_identity: 提供时用 `pkgbuild --sign` 签名（需受信任的签名身份，
     ad-hoc 不适用——由调用方过滤）。
     """
     out.parent.mkdir(parents=True, exist_ok=True)

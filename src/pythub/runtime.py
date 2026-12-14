@@ -277,7 +277,7 @@ def fetch_runtime(
     kind="full": pgo-full 完整发行变体（tar.zst，仅 GitHub 提供），额外
     携带构建期构件——libpython3.x.a 静态库、include/ 头文件、第三方依赖
     静态库（crypto/ssl/expat/ffi/tcl/tk 等，位于 python/build/lib/），
-    供 static 内存模式（需求 64）静态链接解释器使用。缓存布局:
+    供 static 内存模式静态链接解释器使用。缓存布局:
     install/（标准运行时树）+ build/（构建期构件）。
 
     缓存保存**全量内容**（不预裁剪）；打包阶段由 builder 对 staging 副本

@@ -47,7 +47,7 @@ EXEC_SUFFIXES = {".pexe", ".pyz", ".run", ".exe", ".appimage"}
 
 
 def _tag(spec: "BuildSpec", arch: Optional[str] = None) -> str:
-    """产物文件名标注: {name}-{version}-{python}-{platform}-{arch}（需求 36）。
+    """产物文件名标注: {name}-{version}-{python}-{platform}-{arch}。
 
     dist/ 下不再有第一级版本目录，所有最终产物平铺到 dist/，
     应用版本/Python/平台/架构差异直接体现在文件名上。
@@ -62,7 +62,7 @@ def _notarize_artifact(
     spec: "BuildSpec",
     logger: logging.Logger,
 ) -> None:
-    """需求 65: macOS 产物公证（notarytool submit + stapler staple）。
+    """macOS 产物公证（notarytool submit + stapler staple）。
 
     凭据缺失或工具链不可用时告警跳过，不中断构建。
     """
@@ -83,7 +83,7 @@ def _sign_linux_package(
     spec: "BuildSpec",
     logger: logging.Logger,
 ) -> None:
-    """需求 62: deb/rpm 产物 GPG 签名（spec.sign 开启时调用，就地签名）。
+    """deb/rpm 产物 GPG 签名（spec.sign 开启时调用，就地签名）。
 
     构建机缺 dpkg-sig / rpm 工具或 GPG 环境不可用时告警跳过（不中断构建，
     与 fmt 格式解耦——用户可能勾选 sign 后一次构建多格式产物）。
@@ -150,7 +150,7 @@ def _wrap_mac_app(pexe: Path, spec: "BuildSpec", logger: logging.Logger) -> Path
 
 
 def _apply_chmod(artifacts: List[Path], logger: logging.Logger) -> List[Path]:
-    """需求 29: 为 run/pexe/pyz 等可执行产物自动添加执行权限（chmod = true）。
+    """为 run/pexe/pyz 等可执行产物自动添加执行权限（chmod = true）。
 
     只处理文件产物且后缀在 EXEC_SUFFIXES 内（.app 等目录产物、tar.gz/dmg/
     pkg/exe.zip 等分发归档不处理）；Windows 目标平台上属无意义操作但无害。
@@ -180,7 +180,7 @@ class BuildSpec:
     mem: bool = False           # mem 内存执行模式（仅 exe/pexe 生效）: 开启后源码以
                                 # 字节码内嵌、全程内存执行不落盘，产物后缀
                                 # .mem.exe / .mem.pexe；关闭则为常规磁盘执行
-    mem_mode: str = ""          # 内存模式选择（需求 64，仅 exe/pexe 生效，优先于 mem）:
+    mem_mode: str = ""          # 内存模式选择（仅 exe/pexe 生效，优先于 mem）:
                                 # ""/disk=常规解压执行；"mem"=源码进内存（同 mem=True）；
                                 # "embed"=内嵌解释器（bootex 进程内 dlopen libpython，
                                 # 落盘仅 libpython+stdlib.zip 两文件，字节码版本 =
@@ -191,17 +191,17 @@ class BuildSpec:
     sign: bool = False          # Authenticode 签名（仅 exe 格式生效）
     sign_cert: str = ""         # 签名证书 PEM 路径（空 = 自动自签）
     sign_key: str = ""          # 签名私钥 PEM 路径
-    sign_identity: str = ""     # macOS codesign 签名身份（需求 58: sign=true 且
+    sign_identity: str = ""     # macOS codesign 签名身份（sign=true 且
                                 # 平台 macos 时生效；空 = ad-hoc 临时签名；
                                 # pkg 格式不支持 ad-hoc，空时跳过签名）
-    sign_gpg_key: str = ""      # deb/rpm GPG 签名密钥 ID（需求 62: sign=true 且
+    sign_gpg_key: str = ""      # deb/rpm GPG 签名密钥 ID（sign=true 且
                                 # 产物为 deb/rpm 时生效；空 = gpg 默认密钥）
     sign_pfx: str = ""          # PKCS#12 单文件证书（.p12/.pfx，CA 正式证书常见
                                 # 格式；提供时优先于 sign_cert/sign_key）
     sign_pfx_pass: str = ""     # .p12/.pfx 导出密码
     sign_timestamp: str = ""    # RFC3161 时间戳服务地址（建议正式证书填写，
                                 # 否则证书过期后签名失效；空 = 不加时间戳）
-    notarize: bool = False      # macOS 公证（需求 65: notarytool submit +
+    notarize: bool = False      # macOS 公证（notarytool submit +
                                 # stapler staple，Gatekeeper 分发要求）
     apple_id: str = ""          # 公证用 Apple ID
     apple_password: str = ""    # 公证用应用专用密码（App 专用密码）
@@ -475,8 +475,8 @@ def _build_mem(spec: BuildSpec, entry: Path, logger: logging.Logger) -> List[Pat
             )
 
         # 3. 运行时（内嵌）+ 编译用解释器
-        embed = spec.mem_mode == "embed"  # 需求 64: 内嵌解释器模式
-        static_mode = spec.mem_mode == "static"  # 需求 64 第四档: 静态内嵌
+        embed = spec.mem_mode == "embed"  # 内嵌解释器模式
+        static_mode = spec.mem_mode == "static"  # 静态内嵌
         if static_mode:
             if (spec.platform == "windows" and host_platform != "windows"):
                 raise RuntimeError(
@@ -740,7 +740,7 @@ def _build_mem(spec: BuildSpec, entry: Path, logger: logging.Logger) -> List[Pat
         return [dest]
 
 
-# 需求 63: 打包/运行信息注入。
+# 打包/运行信息注入。
 # 方式: 不引入独立模块，直接在引导器中把信息挂到标准库 sys 模块上——
 #   sys.pythub_packaged = True   （标志: 由 pythub 打包）
 #   sys.pythub_info = {...}      （注入的信息字典，runtime 子字段动态探测）
@@ -809,7 +809,7 @@ _entry = {entry_rel!r}
 _lib = os.path.join(_zp, "lib")
 sys.path.insert(0, _zp)
 
-# Pythub 注入打包/运行信息（需求 63: sys.pythub_packaged / sys.pythub_info）
+# Pythub 注入打包/运行信息（sys.pythub_packaged / sys.pythub_info）
 sys.pythub_packaged = True
 sys.pythub_info = _PYTHUB_INFO_REPR_
 sys.pythub_info["runtime"] = {{
@@ -859,7 +859,7 @@ else:
 '''
     # 注意: 单文件模式里用到了 hashlib，统一顶部导入
     bootstrap = bootstrap.replace("import os, sys, runpy", "import os, sys, runpy, hashlib")
-    # 需求 63: 静态打包信息以字面量内嵌进引导器
+    # 静态打包信息以字面量内嵌进引导器
     bootstrap = bootstrap.replace("_PYTHUB_INFO_REPR_", repr(_appinfo_dict(spec)))
 
     files: List[Tuple[str, object, bool]] = []
@@ -913,7 +913,7 @@ def _project_files(project_dir: Path) -> List[Path]:
 def _project_uses_tkinter(spec: "BuildSpec") -> bool:
     """扫描应用源码是否引用 tkinter/_tkinter。
 
-    embed 模式（需求 64）据此决定是否随产物携带 Tcl/Tk 数据目录——PBS 构建
+    embed 模式据此决定是否随产物携带 Tcl/Tk 数据目录——PBS 构建
     的 _tkinter 静态内嵌于 libpython，但 Tcl 数据查找路径指向构建沙箱，
     必须显式携带并在运行时设置 TCL_LIBRARY/TK_LIBRARY（"用到哪个取哪个"）。"""
     import re
@@ -945,7 +945,7 @@ def _assemble(
 ) -> List[Path]:
     fmt = spec.target_fmt
     arch = spec.arch  # pexe 架构已在 build() 阶段解析为本机架构
-    # 需求 36: dist 下不再有第一级版本目录，最终产物直接平铺到 dist/，
+    # dist 下不再有第一级版本目录，最终产物直接平铺到 dist/，
     # 应用版本/Python/平台/架构差异直接体现在文件名上
     # （{name}-{version}-{python}-{platform}-{arch}，版本去前导 v/V）
     out = spec.output
@@ -1022,7 +1022,7 @@ def _assemble(
                                         app_name=spec.name)
         if spec.platform == "macos" and spec.app_wrap:
             wrapped = _wrap_mac_app(artifact, spec, logger)
-            if spec.sign:  # 需求 58: app_wrap 壳随打包页签名选项一起签
+            if spec.sign:  # app_wrap 壳随打包页签名选项一起签
                 from pythub.signing import sign_macos_app
 
                 sign_macos_app(wrapped, identity=spec.sign_identity,
@@ -1057,7 +1057,7 @@ def _assemble(
             maintainer=spec.maintainer, description=spec.description,
             windowed=spec.windowed,
         )]
-        if spec.sign:  # 需求 62: deb GPG 签名（工具缺失时告警跳过）
+        if spec.sign:  # deb GPG 签名（工具缺失时告警跳过）
             _sign_linux_package(artifacts, spec, logger)
         return artifacts
 
@@ -1071,7 +1071,7 @@ def _assemble(
             license=spec.license, windowed=spec.windowed,
             engine=spec.rpm_engine,
         )]
-        if spec.sign:  # 需求 62: rpm GPG 签名（工具/密钥缺失时告警跳过）
+        if spec.sign:  # rpm GPG 签名（工具/密钥缺失时告警跳过）
             _sign_linux_package(artifacts, spec, logger)
         return artifacts
 
@@ -1082,7 +1082,7 @@ def _assemble(
         app = formats.build_app_bundle(staging, spec.name, spec.version,
                                        bundle / "runtime", pyz,
                                        logger, bundle_id=spec.bundle_id)
-        if spec.sign:  # 需求 58: sign=true 且平台 macos 时 codesign 签名
+        if spec.sign:  # sign=true 且平台 macos 时 codesign 签名
             from pythub.signing import sign_macos_app
 
             sign_macos_app(app, identity=spec.sign_identity,
@@ -1093,7 +1093,7 @@ def _assemble(
             if dest.exists():
                 shutil.rmtree(dest)
             shutil.copytree(app, dest, symlinks=True)
-            if spec.notarize:  # 需求 65: 公证 + staple
+            if spec.notarize:  # 公证 + staple
                 _notarize_artifact(dest, spec, logger)
             return [dest]
         if fmt == "dmg":

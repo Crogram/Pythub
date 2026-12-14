@@ -56,7 +56,7 @@
 #include <fcntl.h>
 #include <dirent.h>
 #include <signal.h>
-#include <dlfcn.h> /* embed 模式: 进程内 dlopen libpython（需求 64） */
+#include <dlfcn.h> /* embed 模式: 进程内 dlopen libpython */
 #include <sys/file.h>
 #include <sys/wait.h>
 #endif
@@ -75,7 +75,7 @@
 #define MEM_BOOT_REL "app.boot" /* Python 引导器源码 */
 #define MEM_PAYLOAD_REL "app.mem" /* 应用字节码（裸 marshal） */
 
-/* embed 内嵌解释器模式（需求 64）TOC 条目: FLAG_MEM 载荷（解压不落盘），
+/* embed 内嵌解释器模式 TOC 条目: FLAG_MEM 载荷（解压不落盘），
  * embed 分支主动写到缓存后 dlopen libpython 进程内初始化解释器。
  * "Python 进内存"的 OS 层最佳近似: 引导器进程即 Python 进程，无需解压
  * 独立 python 可执行目录；落盘仅 libpython + stdlib.zip 两个文件。 */
@@ -970,7 +970,7 @@ static int spawn_mem_w(const wchar_t *cache, const uint8_t *buf, uint64_t toc_of
     return (int)code;
 }
 
-/* embed 内嵌解释器模式（需求 64, Windows）: 引导器进程内 LoadLibrary
+/* embed 内嵌解释器模式（Windows）: 引导器进程内 LoadLibrary
  * libpython + GetProcAddress 初始化解释器并执行引导器源码。
  * 应用结束经 SystemExit -> os._exit 直接退出本进程（退出码即应用退出码）。 */
 static int spawn_embed_w(const wchar_t *cache, const uint8_t *buf,
@@ -1094,7 +1094,7 @@ static int spawn_embed_w(const wchar_t *cache, const uint8_t *buf,
 }
 
 #ifdef PYTHUB_STATIC
-/* static 内存模式（需求 64 第四档, Windows）: 解释器核心（PBS build/core
+/* static 内存模式（Windows）: 解释器核心（PBS build/core
  * objs）与扩展模块 objs 静态链接进本二进制，stdlib frozen 注册——除
  * 第三方依赖 DLL（openssl/sqlite3, 经 app.wdlls 携带）外零落盘。
  * 扩展模块 init 由 pythub_extinit.c（打包期生成）注册 PyImport_Inittab。 */
@@ -1283,7 +1283,7 @@ int main(int argc, char **argv)
     _snwprintf_s(appdir, 32768, _TRUNCATE, L"%ls\\%ls", exe_root, wapp);
     _snwprintf_s(cache, 32768, _TRUNCATE, L"%ls\\%ls", appdir, wmd5);
 
-    /* static/embed/mem 模式检测（需求 23/64）: 必须在常规解压之前——
+    /* static/embed/mem 模式检测: 必须在常规解压之前——
      * mem/embed/static 归档无 ENTRY 常规条目（载荷全部 FLAG_MEM；embed 的
      * tcl/tk 数据条目由 spawn_embed 自行落盘），走到 extract 会误报"启动器
      * 未生成"。static 归档含 stdlzf 条目（frozen blob），优先于 mem 分发 */
@@ -1856,7 +1856,7 @@ static int spawn_mem_n(const char *cache, int argc, char **argv,
     return WIFEXITED(st) ? WEXITSTATUS(st) : 1;
 }
 
-/* embed 内嵌解释器模式（需求 64, POSIX）: 引导器进程内 dlopen libpython +
+/* embed 内嵌解释器模式（POSIX）: 引导器进程内 dlopen libpython +
  * dlsym 初始化解释器并执行引导器源码。应用结束经 SystemExit -> os._exit
  * 直接退出本进程（退出码即应用退出码）。 */
 static int spawn_embed_n(const char *cache, int argc, char **argv,
@@ -1962,7 +1962,7 @@ static int spawn_embed_n(const char *cache, int argc, char **argv,
 }
 
 #ifdef PYTHUB_STATIC
-/* static 内存模式（需求 64 第四档）: 解释器静态链接进本二进制（链接期
+/* static 内存模式: 解释器静态链接进本二进制（链接期
  * 符号直接可用，无需 dlopen），stdlib 以 frozen 字节码注册到
  * PyImport_FrozenModules——除 GUI 应用 tcl/tk 数据外零落盘。
  * PYTHUB_STATIC 分支编译时需 -I <PBS runtime>/include/python3.x，
@@ -2129,7 +2129,7 @@ int main(int argc, char **argv)
     snprintf(appdir, sizeof(appdir), "%s/%s", exe_root, app);
     snprintf(cache, sizeof(cache), "%s/%s", appdir, md5);
 
-    /* static 模式检测（需求 64 第四档）: stdlzf 条目存在即 static——解释器
+    /* static 模式检测: stdlzf 条目存在即 static——解释器
      * 已静态链接进本二进制（PYTHUB_STATIC 编译），零落盘执行 */
     {
         uint64_t mdoff;
@@ -2146,10 +2146,10 @@ int main(int argc, char **argv)
         }
     }
 
-    /* embed 模式检测（需求 64）: 必须在常规解压之前——embed 归档没有
+    /* embed 模式检测: 必须在常规解压之前——embed 归档没有
      * runtime/ENTRY 常规条目（载荷为 libpython+stdlib 两个 FLAG_MEM 条目，
      * 由 spawn_embed 自行落盘），走到 extract 会误报"启动器未生成"。
-     * mem 模式（需求 23）归档含完整 runtime 常规条目，走常规解压后再分发。 */
+     * mem 模式归档含完整 runtime 常规条目，走常规解压后再分发。 */
     {
         uint64_t mdoff;
         uint32_t mst, mrw;

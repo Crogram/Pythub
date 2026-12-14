@@ -1,4 +1,4 @@
-"""外部工具管理后端（需求 37）。
+"""外部工具管理后端。
 
 管理三类构建依赖工具，并提供 GUI「工具管理」页所需的状态/操作接口:
 
@@ -46,7 +46,7 @@ _ZIG_HOST_KEYS = {
     ("windows", "x86_64"): "x86_64-windows",
 }
 
-# 默认编译器可选项（需求 37）
+# 默认编译器可选项
 COMPILER_CHOICES = ("auto", "zig", "mingw", "cc")
 
 _tools_file_handler: Optional[logging.FileHandler] = None
@@ -58,7 +58,7 @@ def tools_log_file_path() -> Path:
 
 
 def get_tools_logger() -> logging.Logger:
-    """工具管理专用日志器: 始终写入独立日志文件（需求 37）+ stdout。"""
+    """工具管理专用日志器: 始终写入独立日志文件 + stdout。"""
     global _tools_file_handler
     logger = logging.getLogger("pythub.tools")
     if not logger.handlers:
@@ -284,7 +284,7 @@ def packaging_tools_status() -> List[Dict[str, object]]:
     return result
 
 
-# ================================================================ rpmbuild（需求 39）
+# ================================================================ rpmbuild
 
 
 def _find_brew() -> Optional[str]:
@@ -347,7 +347,7 @@ def rpmbuild_status() -> Dict[str, object]:
 
 
 def install_rpmbuild(logger: Optional[logging.Logger] = None) -> str:
-    """通过系统包管理器安装 rpmbuild（需求 39，工具管理页一键安装）。
+    """通过系统包管理器安装 rpmbuild（工具管理页一键安装）。
 
     macOS 用 brew（免 sudo）；Linux 经 sudo 调用 apt/dnf/yum/zypper，
     如当前用户无免密 sudo 权限则失败并提示手动执行命令。
@@ -383,7 +383,7 @@ def install_rpmbuild(logger: Optional[logging.Logger] = None) -> str:
 
 
 def uninstall_rpmbuild(logger: Optional[logging.Logger] = None) -> str:
-    """通过系统包管理器卸载 rpmbuild（需求 39）。"""
+    """通过系统包管理器卸载 rpmbuild。"""
     from pythub.utils import find_executable
 
     logger = logger or get_tools_logger()
@@ -445,7 +445,7 @@ def _mingw_pm_commands() -> Optional[Dict[str, List[str]]]:
 
 
 def mingw_status() -> Dict[str, object]:
-    """mingw 状态: found/paths/version/can_manage（需求: 编译器页托管管理）。"""
+    """mingw 状态: found/paths/version/can_manage（编译器页托管管理）。"""
     from pythub.utils import find_executable
 
     paths = [p for n in _MINGW_GCC if (p := find_executable(n))]
@@ -552,7 +552,7 @@ def _cc_pm_commands() -> Optional[Dict[str, List[str]]]:
 
 
 def cc_status() -> Dict[str, object]:
-    """cc 状态: found/paths/version/can_manage（需求: 编译器页托管管理）。"""
+    """cc 状态: found/paths/version/can_manage（编译器页托管管理）。"""
     from pythub.utils import find_executable
 
     paths = [p for n in _CC_NAMES if (p := find_executable(n))]

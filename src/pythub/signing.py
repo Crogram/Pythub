@@ -1,4 +1,4 @@
-"""Authenticode 交叉签名（需求 14）: 基于 osslsigncode 给 Windows .exe 附加
+"""Authenticode 交叉签名: 基于 osslsigncode 给 Windows .exe 附加
 数字签名；未提供证书时可用 openssl 自动生成自签名证书。
 
 说明:
@@ -137,7 +137,7 @@ def codesign_tool() -> str:
 
 
 def list_codesign_identities() -> List[Tuple[str, str]]:
-    """列出钥匙串中有效的代码签名身份（需求 58）。
+    """列出钥匙串中有效的代码签名身份。
 
     执行 `security find-identity -v -p codesign`，解析返回 [(hash, name)]；
     无 codesign（非 mac 构建机）或无有效身份返回空列表。
@@ -162,7 +162,7 @@ def sign_macos_app(
     entitlements: Optional[str] = None,
     logger=None,
 ) -> Path:
-    """codesign 对 macOS 产物签名（需求 58）：.app / app_wrap 壳。
+    """codesign 对 macOS 产物签名：.app / app_wrap 壳。
 
     identity 为空时使用 ad-hoc（'-'）临时签名；.app 为目录产物，先对
     Contents/MacOS 下内嵌的 Mach-O（运行时二进制、引导器、依赖库）逐个签名，
@@ -226,7 +226,7 @@ def gpg_tool() -> str:
 
 
 def list_gpg_keys() -> List[Tuple[str, str]]:
-    """列出 gpg 私钥（需求 62: deb/rpm 签名用）。
+    """列出 gpg 私钥（deb/rpm 签名用）。
 
     解析 `gpg --list-secret-keys --with-colons`，返回 [(keyid, name)]；
     无 gpg 或无私钥返回空列表。
@@ -254,7 +254,7 @@ def list_gpg_keys() -> List[Tuple[str, str]]:
 
 
 def sign_deb(target: Path, gpg_key: str = "", logger=None) -> Path:
-    """dpkg-sig 对 .deb 签名（需求 62）。gpg_key 空 = 使用 gpg 默认密钥。
+    """dpkg-sig 对 .deb 签名。gpg_key 空 = 使用 gpg 默认密钥。
 
     dpkg-sig 仅 Debian/Ubuntu 系提供（交叉构建机普遍没有，此时调用方告警跳过）。
     """
@@ -289,7 +289,7 @@ def sign_deb(target: Path, gpg_key: str = "", logger=None) -> Path:
 
 
 def sign_rpm(target: Path, gpg_key: str = "", logger=None) -> Path:
-    """rpmsign（rpm --addsign）对 .rpm 签名（需求 62）。gpg_key 必填。
+    """rpmsign（rpm --addsign）对 .rpm 签名。gpg_key 必填。
 
     rpm 可通过 brew/apt 跨平台安装；GPG 目录取 GNUPGHOME 或 ~/.gnupg。
     """
@@ -366,7 +366,7 @@ def notarize_file(
     team_id: str = "",
     logger=None,
 ) -> Path:
-    """公证 macOS 产物并 staple（需求 65: Gatekeeper 分发要求）。
+    """公证 macOS 产物并 staple（Gatekeeper 分发要求）。
 
     流程: notarytool submit --wait 上传公证（.app 会先打成 zip 上传，
     .dmg/.pkg 直接上传）→ stapler staple 把票据钉到产物上 →

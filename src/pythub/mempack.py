@@ -109,7 +109,7 @@ class _MemFinder:
 sys.argv = _argv
 sys.meta_path.insert(0, _MemFinder(_codes))
 
-# Pythub 注入打包/运行信息（需求 63: sys.pythub_packaged / sys.pythub_info）
+# Pythub 注入打包/运行信息（sys.pythub_packaged / sys.pythub_info）
 sys.pythub_packaged = True
 sys.pythub_info = __PYTHUB_INFO__
 sys.pythub_info["runtime"] = {
@@ -138,12 +138,12 @@ _globals = {"__name__": "__main__", "__file__": "<memory:%s>" % _ENTRY,
 exec(_module[0], _globals)
 '''
 
-# embed 模式 prologue（需求 64: 内嵌解释器）: 无 fd 3 管道，bootex 引导器
+# embed 模式 prologue（内嵌解释器）: 无 fd 3 管道，bootex 引导器
 # 进程内 dlopen(libpython) 初始化解释器后经 PyRun_SimpleString 执行本源码。
 # 应用载荷从自身归档（PythubEX cookie/TOC）解析；argv 经 base64 环境变量恢复。
 BOOT_RUNNER_PROLOGUE_EMBED = '''\
 # -*- coding: utf-8 -*-
-# Pythub embed 内嵌解释器引导器（需求 64: 解释器以动态库形式进程内加载）
+# Pythub embed 内嵌解释器引导器（解释器以动态库形式进程内加载）
 import os
 import sys
 
@@ -239,7 +239,7 @@ _BOOT_RUNNER_BODY_EMBED = BOOT_RUNNER_BODY.replace(
 )
 
 
-# static 模式 prologue（需求 64 第四档: 解释器静态链接进入口二进制）:
+# static 模式 prologue（解释器静态链接进入口二进制）:
 # stdlib 已由 C 引导器注册为 frozen 内存模块（encodings 等启动模块即从
 # 内存加载，Py_Initialize 全程不访问文件系统 stdlib），本 prologue 只需
 # 从自身归档解析应用载荷。sys.executable 保持 C 端默认值 = 入口二进制
@@ -247,7 +247,7 @@ _BOOT_RUNNER_BODY_EMBED = BOOT_RUNNER_BODY.replace(
 # 同款（Tcl 需要真实文件，是 static 模式唯一的落盘项）。
 BOOT_RUNNER_PROLOGUE_STATIC = '''\
 # -*- coding: utf-8 -*-
-# Pythub static 静态内嵌引导器（需求 64: 解释器在入口二进制内, 零落盘）
+# Pythub static 静态内嵌引导器（解释器在入口二进制内, 零落盘）
 import os
 import sys
 
@@ -332,14 +332,14 @@ def boot_runner_source(entry: str, info=None, embed: bool = False,
                        static: bool = False) -> str:
     """生成 mem/embed/static 内存执行引导器源码（作为 app.boot 条目归档）。
 
-    info: 打包信息字典（需求 63），经占位符内嵌进引导器，
+    info: 打包信息字典，经占位符内嵌进引导器，
     运行时挂载到 sys.pythub_packaged / sys.pythub_info。
-    embed=True（需求 64: 内嵌解释器模式）: 引导器在 bootex 进程内经
+    embed=True（内嵌解释器模式）: 引导器在 bootex 进程内经
     dlopen(libpython) 初始化的嵌入式解释器中执行——prologue 改为从
     自身归档解析内存载荷（无 fd 3 管道），应用参数经
     PYTHUB_EMBED_ARGV（base64）恢复，尾部包装 SystemExit 以 os._exit
     回传退出码。
-    static=True（需求 64 第四档: 静态内嵌模式）: 解释器静态链接进入口
+    static=True（静态内嵌模式）: 解释器静态链接进入口
     二进制，stdlib 已由引导器注册为 frozen 内存模块（零落盘）——prologue
     与 embed 同款（从自身归档解析载荷），无需 libpython 路径覆写
     （sys.executable = 入口二进制，语义即"解释器在二进制内"）。"""

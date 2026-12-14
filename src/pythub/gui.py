@@ -5,9 +5,9 @@
 - 执行打包（后台线程，界面不卡顿）
 - 打包成功弹窗提示产物路径
 - 发布打包好的应用/发行包到 PyPI
-- 工具管理（需求 37）: zig 安装/卸载/设默认编译器、Python 运行时下载/移除/设默认版本、
+- 工具管理: zig 安装/卸载/设默认编译器、Python 运行时下载/移除/设默认版本、
   打包工具链状态检测；所有操作写入独立日志 logs/tools-YYYYMMDD.log
-- 日志独立弹窗查看（需求 40/41）: 打包日志（实时队列）与工具日志（文件）均为
+- 日志独立弹窗查看: 打包日志（实时队列）与工具日志（文件）均为
   独立弹窗、自动刷新，主窗口不再放置日志区
 """
 
@@ -53,7 +53,7 @@ class _QueueHandler(logging.Handler):
             self.handleError(record)
 
 
-# ------------------------------------------------ 日志弹窗（需求 40/41）
+# ------------------------------------------------ 日志弹窗
 
 
 def _center_window(win, parent=None, width=None, height=None):
@@ -155,7 +155,7 @@ class _LogWindow:
 
 
 class _PlaceholderEntry(ttk.Entry):
-    """带 placeholder 提示文案的输入框（需求 43，tk/ttk 无原生支持）。
+    """带 placeholder 提示文案的输入框（tk/ttk 无原生支持）。
 
     - 空内容且未聚焦时灰字显示提示文案
     - 聚焦即清除提示、恢复正文颜色；失焦时若仍为空则重新显示
@@ -285,7 +285,7 @@ class PythubGUI:
         self._build_tab_about()
         self._build_menubar()
 
-        # 需求 41: 主窗口不再放置日志区，日志改为独立弹窗查看
+        # 主窗口不再放置日志区，日志改为独立弹窗查看
         self._log_buffer: "deque" = deque(maxlen=8000)  # (text, tag) 环形缓冲
         self._build_log_win: Optional[_LogWindow] = None   # 打包日志弹窗（单例）
         self._tools_log_win: Optional[_LogWindow] = None   # 工具日志弹窗（单例）
@@ -355,7 +355,7 @@ class PythubGUI:
     # ------------------------------------------------ 日志
 
     def _poll(self):
-        """主线程定时取出队列日志 -> 环形缓冲；打包日志弹窗打开时增量显示（需求 41）。"""
+        """主线程定时取出队列日志 -> 环形缓冲；打包日志弹窗打开时增量显示。"""
         lines = []
         try:
             for _ in range(200):
@@ -406,10 +406,10 @@ class PythubGUI:
             self.var_name)
         self.ent_name.grid(row=2, column=1, sticky="we", padx=4)
 
-        # 需求 42: 输出目录与打包产物展示上移，紧跟应用名称
+        # 输出目录与打包产物展示上移，紧跟应用名称
         ttk.Label(frm, text="输出目录:").grid(row=3, column=0, sticky="e", padx=4, pady=4)
         self.var_output = tk.StringVar(value="")
-        # 需求 43: 「留空默认为...」提示移入 placeholder
+        # 「留空默认为...」提示移入 placeholder
         self.ent_output = _PlaceholderEntry(frm, "留空默认为 <项目>/dist", self.var_output)
         self.ent_output.grid(row=3, column=1, sticky="we", padx=4)
         ttk.Button(frm, text="浏览...", command=self._pick_output).grid(row=3, column=2, padx=4)
@@ -425,7 +425,7 @@ class PythubGUI:
             self.var_bundle_id)
         self.ent_bundle_id.grid(row=4, column=1, columnspan=3, sticky="we", padx=4)
 
-        # ---- 打包产物展示区（需求 42: 紧跟输出目录）----
+        # ---- 打包产物展示区（紧跟输出目录） ----
         self.frm_result = ttk.LabelFrame(f, text="打包产物", padding=6)
         self.frm_result.pack(fill="x", padx=8, pady=(0, 8))
         self._result_rows: list = []
@@ -456,7 +456,7 @@ class PythubGUI:
 
         ttk.Label(opt, text="Python 版本:").grid(row=1, column=2, sticky="e", padx=4)
         from pythub.tools import default_python as _default_python
-        self.var_py = tk.StringVar(value=_default_python())  # 需求 37: 默认运行版本可在工具管理页设置
+        self.var_py = tk.StringVar(value=_default_python())  # 默认运行版本可在工具管理页设置
         ttk.Combobox(opt, textvariable=self.var_py, values=list(SUPPORTED_PYTHON),
                      state="readonly", width=8).grid(row=1, column=3, sticky="w", padx=6)
 
@@ -491,7 +491,7 @@ class PythubGUI:
                           lambda _e: self._update_windowed_hint())
         self._update_windowed_hint()
 
-        # 内存模式（需求 23/64，仅 exe/pexe 格式生效）: disk/mem/embed
+        # 内存模式（仅 exe/pexe 格式生效）: disk/mem/embed
         row_mem = ttk.Frame(opt)
         row_mem.grid(row=6, column=1, columnspan=4, sticky="w", padx=6)
         ttk.Label(row_mem, text="内存模式:").pack(side="left")
@@ -512,7 +512,7 @@ class PythubGUI:
             variable=self.var_sign).grid(
             row=7, column=1, columnspan=4, sticky="w", padx=6)
 
-        # 签名与证书管理（需求 57/58/62）: 独立弹窗配置，选定后回显在打包页
+        # 签名与证书管理: 独立弹窗配置，选定后回显在打包页
         row_sign = ttk.Frame(opt)
         row_sign.grid(row=8, column=1, columnspan=4, sticky="w", padx=6, pady=(2, 0))
         ttk.Button(row_sign, text="签名管理…", width=12,
@@ -542,7 +542,7 @@ class PythubGUI:
         ttk.Label(row_cert, textvariable=self.var_cert_choice, foreground="#777").pack(
             side="left", padx=6)
 
-        # 可执行产物自动加执行权限（需求 29: run/pexe/pyz 等）
+        # 可执行产物自动加执行权限（run/pexe/pyz 等）
         self.var_chmod = tk.BooleanVar(value=False)
         ttk.Checkbutton(
             opt, text="为可执行产物添加执行权限（run/pexe/pyz 等，chmod +x）",
@@ -556,7 +556,7 @@ class PythubGUI:
             variable=self.var_app_wrap).grid(
             row=11, column=1, columnspan=4, sticky="w", padx=6)
 
-        # rpm 包引擎选择（需求 36: mac/linux 构建机可选自研或 rpmbuild）
+        # rpm 包引擎选择（mac/linux 构建机可选自研或 rpmbuild）
         ttk.Label(opt, text="RPM 引擎:").grid(row=12, column=0, sticky="e", padx=4, pady=2)
         self.var_rpm_engine = tk.StringVar(value="auto")
         ttk.Combobox(opt, textvariable=self.var_rpm_engine,
@@ -572,7 +572,7 @@ class PythubGUI:
         row_bb.pack(padx=8, pady=6, anchor="w")
         self.btn_build = ttk.Button(row_bb, text="开始打包", command=self._start_build)
         self.btn_build.pack(side="left")
-        # 需求 41: 打包日志按钮跟在「开始打包」按钮后面
+        # 打包日志按钮跟在「开始打包」按钮后面
         ttk.Button(row_bb, text="查看打包日志",
                    command=self._show_build_log).pack(side="left", padx=6)
 
@@ -628,7 +628,7 @@ class PythubGUI:
     def _show_artifacts(self, artifacts: list, output_dir):
         self._last_artifacts = list(artifacts)
         self._last_output_dir = Path(output_dir)
-        # 需求 42: 打包完成后回填实际输出目录到上方输入框
+        # 打包完成后回填实际输出目录到上方输入框
         self.var_output.set(str(self._last_output_dir))
         self._clear_result_rows()
         # 每个产物一行：右侧 [复制路径]
@@ -655,7 +655,7 @@ class PythubGUI:
         self._update_windowed_hint()
 
     def _mem_mode_hint(self):
-        """内存模式说明（需求 23/64）。"""
+        """内存模式说明。"""
         hints = {
             "disk": "常规解压执行（默认）",
             "mem": "源码字节码内嵌、内存执行，产物 .mem.*",
@@ -701,7 +701,7 @@ class PythubGUI:
                 f"留空默认使用打包页的项目目录（当前: {d}）")
 
     def _pick_output(self):
-        """需求 42: 选择打包产物输出目录。"""
+        """选择打包产物输出目录。"""
         d = filedialog.askdirectory(
             title="选择输出目录",
             initialdir=self.ent_output.real_value().strip() or str(self.last_dir))
@@ -709,7 +709,7 @@ class PythubGUI:
             self.var_output.set(str(Path(d)))
 
     def _open_folder_from(self, entry, label: str):
-        """需求 43: 打开输入框对应路径的文件夹（项目目录/输出目录）。"""
+        """打开输入框对应路径的文件夹（项目目录/输出目录）。"""
         raw = entry.real_value().strip()
         if not raw:
             messagebox.showinfo("提示", f"请先填写{label}")
@@ -724,7 +724,7 @@ class PythubGUI:
         if self.busy:
             messagebox.showinfo("提示", "打包正在进行中，请等待完成")
             return
-        # 需求 43: 用 real_value() 取值，placeholder 显示时视为空串
+        # 用 real_value() 取值，placeholder 显示时视为空串
         project = Path(self.ent_project.real_value().strip())
         if not project.is_dir():
             messagebox.showerror("错误", "请选择有效的项目目录")
@@ -748,7 +748,7 @@ class PythubGUI:
             arch=self.var_arch.get(),
             python=self.var_py.get(),
             fmt=fmt,
-            output=Path(self.ent_output.real_value().strip() or project.resolve() / "dist"),  # 需求 42/43: 自定义输出目录，placeholder 视为空
+            output=Path(self.ent_output.real_value().strip() or project.resolve() / "dist"),  # 自定义输出目录，placeholder 视为空
             engine=self.var_engine.get(),
             windowed=self.var_windowed.get(),
             mem=self.var_mem_mode.get() == "mem",
@@ -804,11 +804,11 @@ class PythubGUI:
 
         threading.Thread(target=work, daemon=True).start()
 
-    # ------------------------------------------------ 签名 / 证书管理（需求 57/58）
+    # ------------------------------------------------ 签名 / 证书管理
 
     def _open_sign_dialog(self):
-        """签名管理弹窗（统一签名中心）: macOS codesign 身份 + deb/rpm GPG 密钥
-        （需求 58/62），选定后合并回显到打包页。"""
+        """签名管理弹窗（统一签名中心）: macOS codesign 身份 + deb/rpm GPG 密钥，
+        选定后合并回显到打包页。"""
         from pythub.signing import codesign_tool, list_codesign_identities, list_gpg_keys
 
         has_codesign = bool(codesign_tool())
@@ -838,7 +838,7 @@ class PythubGUI:
                 ent.delete(0, "end")
                 ent.insert(0, p)
 
-        # 区块 1: macOS codesign 身份（需求 58）
+        # 区块 1: macOS codesign 身份
         lbl_cs = ttk.Label(win, text="macOS codesign 签名身份:")
         lbl_cs.pack(anchor="w", padx=12)
         lb = tk.Listbox(win, activestyle="dotbox", height=6)
@@ -866,7 +866,7 @@ class PythubGUI:
 
         _fill_codesign()
 
-        # 区块 2: deb/rpm GPG 密钥（需求 62）
+        # 区块 2: deb/rpm GPG 密钥
         lbl_gpg = ttk.Label(win, text="deb/rpm 签名 GPG 密钥（gpg 私钥）:")
         lbl_gpg.pack(anchor="w", padx=12)
         lb_gpg = tk.Listbox(win, activestyle="dotbox", height=5)
@@ -908,7 +908,7 @@ class PythubGUI:
         ttk.Label(frm_ts, text="如 http://timestamp.digicert.com（空=不加）",
                   foreground="#777").pack(side="left")
 
-        # 区块 4: macOS 公证（Gatekeeper 分发）与 entitlements（需求 65）
+        # 区块 4: macOS 公证（Gatekeeper 分发）与 entitlements
         lf_not = ttk.LabelFrame(win, text="macOS 公证（notarization）与权限声明", padding=8)
         lf_not.pack(fill="x", padx=12, pady=(4, 6))
         row_n0 = ttk.Frame(lf_not)
@@ -994,7 +994,7 @@ class PythubGUI:
         ttk.Button(btnrow, text="取消", command=win.destroy).pack(side="left", padx=4)
 
     def _open_cert_dialog(self):
-        """证书管理弹窗（需求 57）: 缓存路径展示、打开目录、清理自签证书，
+        """证书管理弹窗: 缓存路径展示、打开目录、清理自签证书，
         自定义 Authenticode 证书/私钥选择（Windows .exe），以及 macOS
         开发者证书的钥匙串加载与 .p12 导入。"""
         import tkinter.simpledialog as simpledialog
@@ -1007,7 +1007,7 @@ class PythubGUI:
         win.grab_set()
         _center_window(win, self.root, 640, 580)
 
-        # 1) 自签证书缓存（需求 57）
+        # 1) 自签证书缓存
         lf1 = ttk.LabelFrame(win, text="自签证书缓存（Authenticode 自动生成）", padding=8)
         lf1.pack(fill="x", padx=12, pady=(10, 6))
         ttk.Label(lf1, text=f"缓存目录: {CERT_DIR}", foreground="#777").pack(anchor="w")
@@ -1175,14 +1175,14 @@ class PythubGUI:
         ttk.Button(btnrow, text="取消", command=win.destroy).pack(side="left", padx=4)
 
     def _open_cert_cache_dir(self):
-        """需求 57: 打开自签证书缓存目录（不存在时先创建）。"""
+        """打开自签证书缓存目录（不存在时先创建）。"""
         from pythub.signing import CERT_DIR
 
         CERT_DIR.mkdir(parents=True, exist_ok=True)
         self._open_dir(CERT_DIR)
 
     def _clean_selfsigned_cert(self):
-        """需求 57: 清理自签证书（下次签名自动重新生成）。"""
+        """清理自签证书（下次签名自动重新生成）。"""
         from pythub.signing import CERT_DIR
 
         if not messagebox.askyesno(
@@ -1204,7 +1204,7 @@ class PythubGUI:
         frm.pack(fill="x", padx=8, pady=6)
         frm.columnconfigure(1, weight=1)
 
-        # 需求 19: 启动时从 settings.json 恢复上次保存的发布配置
+        # 启动时从 settings.json 恢复上次保存的发布配置
         saved = load_settings().get("publish", {})
         # 兼容旧配置: 单一 files 字段按扩展名拆分到 sdist/wheel 两个输入框
         saved_sdist = saved.get("sdist", "")
@@ -1219,7 +1219,7 @@ class PythubGUI:
                 else:
                     saved_sdist = saved_sdist or part
 
-        # 需求 48: 发布页项目目录（留空默认跟随打包页，手动输入的优先）
+        # 发布页项目目录（留空默认跟随打包页，手动输入的优先）
         ttk.Label(frm, text="项目目录:").grid(row=0, column=0, sticky="e", padx=4, pady=4)
         self.var_pub_project = tk.StringVar(value="")
         self.ent_pub_project = _PlaceholderEntry(
@@ -1251,7 +1251,7 @@ class PythubGUI:
         cmb_repo.grid(row=3, column=1, sticky="w", padx=4)
         cmb_repo.bind("<<ComboboxSelected>>", lambda _e: self._refresh_cred_status())
 
-        # 需求 24: 凭据来源开关（系统已配置凭据 vs 手动输入）
+        # 凭据来源开关（系统已配置凭据 vs 手动输入）
         self.var_cred_sys = tk.BooleanVar(value=bool(load_pypi_credentials()))
         ttk.Label(frm, text="凭据来源:").grid(row=4, column=0, sticky="e", padx=4, pady=4)
         cred_row = ttk.Frame(frm)
@@ -1277,7 +1277,7 @@ class PythubGUI:
         ttk.Button(row, text="加载系统配置", command=self._load_sys_credentials).pack(side="left")
         ttk.Button(row, text="保存到系统配置", command=self._save_sys_credentials).pack(side="left", padx=6)
         ttk.Button(row, text="保存配置", command=self._save_publish_cfg).pack(side="left")
-        # 需求 48: 「构建发行包」按钮，构建→上传 GUI 闭环
+        # 「构建发行包」按钮，构建→上传 GUI 闭环
         act_row = ttk.Frame(f)
         act_row.pack(padx=8, pady=6, anchor="w")
         ttk.Button(act_row, text="构建发行包（sdist + wheel）",
@@ -1311,7 +1311,7 @@ class PythubGUI:
         save_settings(s)
         self.var_pub_status.set("配置已保存 ✓（下次打开自动恢复）")
 
-    # ------------------------------------------------ 需求 24: 系统凭据
+    # ------------------------------------------------ 系统凭据
 
     def _refresh_cred_status(self):
         from pythub.pypa import load_pypi_credentials
@@ -1407,7 +1407,7 @@ class PythubGUI:
         return vals
 
     def _start_build_dist(self):
-        """需求 48: 一键构建发行包（sdist+wheel），构建→上传 GUI 闭环。
+        """一键构建发行包（sdist+wheel），构建→上传 GUI 闭环。
 
         项目目录/输出目录取打包页当前值（输出留空则用 <项目>/dist），
         后台线程执行，完成后把产物回填到「发行文件」输入框。"""
@@ -1476,7 +1476,7 @@ class PythubGUI:
             messagebox.showerror("错误", "请选择有效的发行文件 (.whl/.tar.gz)")
             return
 
-        # 凭据解析（需求 24）: 系统凭据开关优先，其次输入框；系统未配置时回退输入框
+        # 凭据解析: 系统凭据开关优先，其次输入框；系统未配置时回退输入框
         manual = False
         username = password = None
         creds = None
@@ -1497,7 +1497,7 @@ class PythubGUI:
 
         logger = get_logger()
         attach_queue_handler(self.q)
-        # 需求 25: 发布过程日志强制落盘（cache/pythub/logs/pythub-YYYYMMDD.log）
+        # 发布过程日志强制落盘（cache/pythub/logs/pythub-YYYYMMDD.log）
         set_file_logging(True)
         self.busy = True
         self.var_pub_status.set("正在上传...")
@@ -1537,7 +1537,7 @@ class PythubGUI:
         threading.Thread(target=work, daemon=True).start()
 
 
-    # ------------------------------------------------ 工具管理页（需求 37）
+    # ------------------------------------------------ 工具管理页
 
     def _build_tab_tools(self):
         from pythub import SUPPORTED_ARCHS, SUPPORTED_PYTHON
@@ -1549,14 +1549,14 @@ class PythubGUI:
             get_tools_logger,
         )
 
-        # 工具管理专用日志器: 独立落盘 logs/tools-YYYYMMDD.log（需求 37/40）
-        # （不再转发到主窗口日志区 —— 需求 41: 主窗口已无日志区，
+        # 工具管理专用日志器: 独立落盘 logs/tools-YYYYMMDD.log
+        # （不再转发到主窗口日志区 —— 主窗口已无日志区，
         #   工具日志由「查看工具日志」弹窗展示）
         self.tools_logger = get_tools_logger()
 
         f = self.tab_tools
 
-        # ---- 中: 编译器 / Python 运行时 / 打包工具，标签切换（需求 38/39）----
+        # ---- 中: 编译器 / Python 运行时 / 打包工具，标签切换 ----
         sub = ttk.Notebook(f)
         sub.pack(fill="x", padx=8, pady=(8, 4))
         tab_cc = ttk.Frame(sub, padding=8)
@@ -1566,7 +1566,7 @@ class PythubGUI:
         sub.add(tab_rt, text="Python运行时")
         sub.add(tab_pm, text="打包工具")
 
-        # 打包工具子页: rpmbuild 托管管理（需求 39）+ 其余工具链状态说明
+        # 打包工具子页: rpmbuild 托管管理 + 其余工具链状态说明
         self.lbl_rpm_status = ttk.Label(tab_pm, text="", justify="left")
         self.lbl_rpm_status.pack(anchor="w")
         row_rpm = ttk.Frame(tab_pm)
@@ -1672,7 +1672,7 @@ class PythubGUI:
         ttk.Button(row4, text="设为默认",
                    command=self._tools_set_default_python).pack(side="left")
 
-        # 运行时下载源切换（需求: GUI 可配置 runtime.mirror）
+        # 运行时下载源切换（GUI 可配置 runtime.mirror）
         from pythub.runtime import GITHUB_RELEASE_BASE, NPM_MIRROR_BASE
         from pythub.utils import load_settings
         self._rt_auto_label = "自动（GitHub → npmmirror 镜像兜底）"
@@ -1708,7 +1708,7 @@ class PythubGUI:
                                "「设为默认」会持久化到 settings.json。",
                   foreground="#777").pack(anchor="w")
 
-        # ---- 下: 刷新/日志按钮 + 工具链状态清单（需求 40）----
+        # ---- 下: 刷新/日志按钮 + 工具链状态清单 ----
         self.var_tools_status = tk.StringVar(value="就绪")
         row5 = ttk.Frame(f)
         row5.pack(anchor="w", padx=8, pady=4)
@@ -1729,7 +1729,7 @@ class PythubGUI:
         self._tools_refresh_all()
 
     def _tools_show_log(self):
-        """工具管理日志独立弹窗（需求 40/41）: 文件内容自动刷新。"""
+        """工具管理日志独立弹窗: 文件内容自动刷新。"""
         from pythub.tools import tools_log_file_path
         from pythub.utils import LOG_DIR
 
@@ -1747,7 +1747,7 @@ class PythubGUI:
         self._tools_log_win = w
 
     def _show_build_log(self):
-        """打包日志独立弹窗（需求 41）: 打开时回放缓冲区，之后实时增量显示。"""
+        """打包日志独立弹窗: 打开时回放缓冲区，之后实时增量显示。"""
         if self._build_log_win is not None and self._build_log_win.win.winfo_exists():
             self._build_log_win.win.lift()
             self._build_log_win.win.focus_set()
@@ -1785,7 +1785,7 @@ class PythubGUI:
             self.lbl_mingw_status.config(
                 text=f"mingw-w64: ✗ 未安装（{manage}）")
 
-        # rpmbuild 专属状态行（需求 39）
+        # rpmbuild 专属状态行
         rpm = rpmbuild_status()
         if rpm["found"]:
             self.lbl_rpm_status.config(
@@ -2088,7 +2088,7 @@ class PythubGUI:
         frm = ttk.Frame(f)
         frm.pack(fill="x", padx=8, pady=8)
 
-        # 日志记录开关（需求 17/18）：按持久化设置初始化
+        # 日志记录开关：按持久化设置初始化
         self.var_logfile = tk.BooleanVar(value=bool(load_settings().get("log_to_file")))
         if self.var_logfile.get():
             set_file_logging(True)
@@ -2111,7 +2111,7 @@ class PythubGUI:
                    command=lambda: self._copy_to_clipboard(LOG_DIR)).pack(
             side="left", padx=6)
 
-        # ---- 本地缓存管理（需求 14: 缓存大小上限） ----
+        # ---- 本地缓存管理（缓存大小上限） ----
         frm2 = ttk.LabelFrame(f, text="本地缓存管理", padding=8)
         frm2.pack(fill="x", padx=8, pady=8)
         self.lbl_cache_stats = ttk.Label(frm2, text="", justify="left")
@@ -2129,7 +2129,7 @@ class PythubGUI:
         ttk.Button(btnrow, text="按上限清理（LRU）", command=self._prune_cache).pack(
             side="left", padx=6)
 
-        # 缓存大小上限（需求 47）: settings.json cache.max_mb，默认 4096 MB
+        # 缓存大小上限: settings.json cache.max_mb，默认 4096 MB
         row_cap = ttk.Frame(frm2)
         row_cap.pack(anchor="w", pady=(6, 0))
         ttk.Label(row_cap, text="缓存大小上限 (MB):").pack(side="left")
@@ -2145,7 +2145,7 @@ class PythubGUI:
             anchor="w", pady=(2, 0))
         self._refresh_cache_stats()
 
-        # ---- 证书管理（需求 57）----
+        # ---- 证书管理 ----
         from pythub.signing import CERT_DIR
 
         frm_cert = ttk.LabelFrame(f, text="证书管理", padding=8)
@@ -2256,7 +2256,7 @@ class PythubGUI:
     # ------------------------------------------------ 关于页
 
     def _show_licenses(self):
-        """需求 69: 开源许可弹窗——展示用到的开源项目/工具及许可证。
+        """开源许可弹窗——展示用到的开源项目/工具及许可证。
 
         分分类展示本项目用到的开源项目和工具及其许可证信息；
         双击条目打开对应主页/仓库。
